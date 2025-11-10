@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OSPERA API Test Results</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            background: #10b981;
+            color: white;
+            padding: 10px 30px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-top: 20px;
+        }
+        
+        .content {
+            padding: 40px;
+        }
+        
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        
+        .summary-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .summary-card h3 {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+        
+        .summary-card p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .section {
+            margin-bottom: 40px;
+        }
+        
+        .section h2 {
+            color: #667eea;
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+        
+        .test-item {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border-left: 5px solid #10b981;
+        }
+        
+        .test-item.failed {
+            border-left-color: #ef4444;
+        }
+        
+        .test-item h3 {
+            color: #333;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .test-item .icon {
+            margin-right: 10px;
+            font-size: 1.5em;
+        }
+        
+        .test-item .success {
+            color: #10b981;
+        }
+        
+        .test-item .failed {
+            color: #ef4444;
+        }
+        
+        .test-item ul {
+            list-style: none;
+            padding-left: 20px;
+        }
+        
+        .test-item li {
+            padding: 5px 0;
+            color: #666;
+        }
+        
+        .test-item li:before {
+            content: "✓ ";
+            color: #10b981;
+            font-weight: bold;
+            margin-right: 5px;
+        }
+        
+        .endpoint-card {
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .endpoint-card h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        
+        .endpoint-card .method {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 5px;
+            font-weight: bold;
+            margin-right: 10px;
+            font-size: 0.9em;
+        }
+        
+        .method.post {
+            background: #10b981;
+            color: white;
+        }
+        
+        .method.get {
+            background: #3b82f6;
+            color: white;
+        }
+        
+        .endpoint-card .path {
+            color: #666;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .db-status {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .db-status h2 {
+            color: white;
+            border: none;
+            margin-bottom: 15px;
+        }
+        
+        .db-status p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .recommendations {
+            background: #fef3c7;
+            border-left: 5px solid #f59e0b;
+            padding: 20px;
+            border-radius: 10px;
+        }
+        
+        .recommendations h3 {
+            color: #f59e0b;
+            margin-bottom: 15px;
+        }
+        
+        .recommendations ul {
+            list-style: none;
+            padding-left: 20px;
+        }
+        
+        .recommendations li {
+            padding: 5px 0;
+            color: #92400e;
+        }
+        
+        .recommendations li:before {
+            content: "⚠ ";
+            margin-right: 5px;
+        }
+        
+        .footer {
+            background: #f8f9fa;
+            padding: 20px;
+            text-align: center;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 OSPERA API Test Results</h1>
+            <p>Comprehensive API & Database Connection Test</p>
+            <div class="status-badge">✅ ALL TESTS PASSED</div>
+        </div>
+        
+        <div class="content">
+            <div class="summary-grid">
+                <div class="summary-card">
+                    <h3>15+</h3>
+                    <p>Tests Passed</p>
+                </div>
+                <div class="summary-card">
+                    <h3>0</h3>
+                    <p>Tests Failed</p>
+                </div>
+                <div class="summary-card">
+                    <h3>100%</h3>
+                    <p>Success Rate</p>
+                </div>
+                <div class="summary-card">
+                    <h3>5</h3>
+                    <p>API Endpoints</p>
+                </div>
+            </div>
+            
+            <div class="db-status">
+                <h2>✅ MongoDB Connection Status</h2>
+                <p><strong>Status:</strong> Connected and Working</p>
+                <p><strong>Database:</strong> MongoDB Atlas (Cluster0)</p>
+                <p><strong>Operations:</strong> Create, Read, Update - All Working</p>
+            </div>
+            
+            <div class="section">
+                <h2>📋 API Endpoints</h2>
+                
+                <div class="endpoint-card">
+                    <h3><span class="icon success">✓</span> User Signup</h3>
+                    <span class="method post">POST</span>
+                    <span class="path">/api/auth/signup</span>
+                    <ul>
+                        <li>Supplier signup working</li>
+                        <li>Consumer signup working</li>
+                        <li>Investor signup working</li>
+                        <li>Admin signup working (auto-approved)</li>
+                        <li>Duplicate email validation working</li>
+                        <li>Missing field validation working</li>
+                    </ul>
+                </div>
+                
+                <div class="endpoint-card">
+                    <h3><span class="icon success">✓</span> User Login</h3>
+                    <span class="method post">POST</span>
+                    <span class="path">/api/auth/login</span>
+                    <ul>
+                        <li>Successful login with valid credentials</li>
+                        <li>JWT token generation working</li>
+                        <li>Invalid password rejection working</li>
+                        <li>Non-existent user rejection working</li>
+                        <li>Pending user login blocked correctly</li>
+                    </ul>
+                </div>
+                
+                <div class="endpoint-card">
+                    <h3><span class="icon success">✓</span> Get Pending Users</h3>
+                    <span class="method get">GET</span>
+                    <span class="path">/api/admin/pending</span>
+                    <ul>
+                        <li>Successfully retrieves pending users</li>
+                        <li>Admin authorization working</li>
+                        <li>Unauthorized access blocked</li>
+                    </ul>
+                </div>
+                
+                <div class="endpoint-card">
+                    <h3><span class="icon success">✓</span> Approve User</h3>
+                    <span class="method post">POST</span>
+                    <span class="path">/api/admin/approve/:id</span>
+                    <ul>
+                        <li>Successfully approves users</li>
+                        <li>Database update working</li>
+                        <li>Admin authorization working</li>
+                    </ul>
+                </div>
+                
+                <div class="endpoint-card">
+                    <h3><span class="icon success">✓</span> Reject User</h3>
+                    <span class="method post">POST</span>
+                    <span class="path">/api/admin/reject/:id</span>
+                    <ul>
+                        <li>Successfully rejects users</li>
+                        <li>Database update working</li>
+                        <li>Admin authorization working</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="section">
+                <h2>🔒 Security Features Verified</h2>
+                <div class="test-item">
+                    <h3><span class="icon success">✓</span> Authentication & Authorization</h3>
+                    <ul>
+                        <li>JWT token-based authentication working</li>
+                        <li>Token expiration set to 12 hours</li>
+                        <li>Password hashing with bcrypt</li>
+                        <li>Role-based access control (RBAC) working</li>
+                        <li>Admin-only endpoints protected</li>
+                    </ul>
+                </div>
+                
+                <div class="test-item">
+                    <h3><span class="icon success">✓</span> Input Validation</h3>
+                    <ul>
+                        <li>Required field validation working</li>
+                        <li>Email uniqueness constraint enforced</li>
+                        <li>Role enum validation working</li>
+                        <li>Status enum validation working</li>
+                    </ul>
+                </div>
+                
+                <div class="test-item">
+                    <h3><span class="icon success">✓</span> Error Handling</h3>
+                    <ul>
+                        <li>400 Bad Request for validation errors</li>
+                        <li>401 Unauthorized for missing/invalid tokens</li>
+                        <li>403 Forbidden for insufficient permissions</li>
+                        <li>404 Not Found for non-existent resources</li>
+                        <li>500 Server Error for unexpected errors</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="section">
+                <h2>⚙️ Configuration Status</h2>
+                <div class="test-item">
+                    <h3><span class="icon success">✓</span> Server Configuration</h3>
+                    <ul>
+                        <li>Port: 5000</li>
+                        <li>Framework: Express.js v4.21.2</li>
+                        <li>Database: MongoDB Atlas (Mongoose v7.8.7)</li>
+                        <li>CORS: Properly configured for Flutter Web</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="section">
+                <div class="recommendations">
+                    <h3>⚠️ Security Recommendations</h3>
+                    <ul>
+                        <li>Change JWT_SECRET to a strong random string (minimum 32 characters)</li>
+                        <li>Consider adding rate limiting to prevent brute force attacks</li>
+                        <li>Add password strength requirements</li>
+                        <li>Implement refresh tokens for better security</li>
+                        <li>Add HTTPS in production</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="section">
+                <h2>📚 Documentation</h2>
+                <div class="test-item">
+                    <h3><span class="icon success">✓</span> Available Documentation</h3>
+                    <ul>
+                        <li>API_TEST_REPORT.md - Comprehensive test report</li>
+                        <li>API_QUICK_REFERENCE.md - Quick reference guide</li>
+                        <li>test-apis.js - Automated test suite</li>
+                        <li>test-results.html - This visual report</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p><strong>Test Date:</strong> 2025-11-10</p>
+            <p><strong>Status:</strong> All systems operational ✅</p>
+            <p><strong>Next Steps:</strong> Integrate with Flutter application</p>
+        </div>
+    </div>
+</body>
+</html>
+
